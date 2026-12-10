@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGAT - Sistema de Gestión de Activos Tecnológicos | TechSolutions CyberSec S.A.</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --info: #0284c7;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--primary); color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+    header span.sub { font-size: 0.8rem; color: #94a3b8; display: block; }
+    .role-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input, textarea, button {
+      padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.9rem;
+    }
+    button {
+      background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 600;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    nav {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 0 24px;
+      display: flex; gap: 6px; overflow-x: auto;
+    }
+    nav button {
+      background: transparent; color: var(--muted); border-radius: 0; padding: 12px 16px;
+      border-bottom: 3px solid transparent; font-weight: 600;
+    }
+    nav button.active { color: var(--accent); border-bottom-color: var(--accent); background: #eff6ff; }
+    nav button.hidden { display: none; }
+    main { max-width: 1200px; margin: 22px auto; padding: 0 18px; }
+    .card {
+      background: var(--card); border-radius: 10px; padding: 20px; margin-bottom: 20px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin-top: 0; font-size: 1.1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: #fff; border-radius: 10px; padding: 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); }
+    .kpi .num { font-size: 1.7rem; font-weight: 700; color: var(--primary); }
+    .kpi .lbl { font-size: 0.82rem; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .b-disp { background: #dcfce7; color: #166534; }
+    .b-asig { background: #dbeafe; color: #1e40af; }
+    .b-pres { background: #fef3c7; color: #92400e; }
+    .b-mant { background: #ffedd5; color: #9a3412; }
+    .b-baja { background: #fee2e2; color: #991b1b; }
+    .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88rem; }
+    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .acta-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; padding: 14px; border-radius: 8px;
+      font-family: monospace; font-size: 0.82rem; white-space: pre-wrap; margin-top: 12px;
+    }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SGAT — Sistema de Gestión de Activos Tecnológicos</h1>
+    <span class="sub">TechSolutions CyberSec S.A. | Ingeniería de Software II (BISV-24)</span>
+  </div>
+  <div class="role-bar">
+    <label for="roleSelect" style="font-size:0.85rem;">Perfil activo (RBAC):</label>
+    <select id="roleSelect" onchange="cambiarRol()">
+      <option value="ADMIN">Administrador de TI</option>
+      <option value="TECNICO">Técnico de Soporte</option>
+      <option value="COLABORADOR">Colaborador (Carlos Méndez - Remoto)</option>
+      <option value="AUDITOR">Auditor / Gerencia</option>
+    </select>
+    <button class="secondary" onclick="resetDemo()" title="Restaurar datos iniciales de prueba">Reiniciar Demo</button>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button data-tab="dashboard" class="active" onclick="showTab('dashboard')">Dashboard y Reportes</button>
+  <button data-tab="inventario" onclick="showTab('inventario')">Inventario de Activos</button>
+  <button data-tab="asignaciones" onclick="showTab('asignaciones')">Asignaciones y Préstamos</button>
+  <button data-tab="mantenimiento" onclick="showTab('mantenimiento')">Mantenimiento y Garantías</button>
+  <button data-tab="bajas" onclick="showTab('bajas')">Bajas y Borrado Seguro</button>
+  <button data-tab="colaborador" onclick="showTab('colaborador')">Mis Activos (Colaborador)</button>
+  <button data-tab="auditoria" onclick="showTab('auditoria')">Bitácora de Auditoría</button>
+</nav>
+
+<main>
+  <div id="globalMsg"></div>
+
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab-section active">
+    <div class="grid-kpi" id="kpiContainer"></div>
+    <div class="card">
+      <h2>Alertas Preventivas de Garantía (Próximos 30 días / Vigencia)</h2>
+      <div id="warrantyAlerts"></div>
+    </div>
+    <div class="card">
+      <h2>Exportación de Reportes Consolidados (CU-05 / RF-10)</h2>
+      <div class="actions-row">
+        <select id="filterReportEstado">
+          <option value="TODOS">Todos los estados</option>
+          <option value="Disponible">Disponible</option>
+          <option value="Asignado">Asignado</option>
+          <option value="En Préstamo">En Préstamo</option>
+          <option value="En Mantenimiento">En Mantenimiento</option>
+          <option value="Dado de Baja">Dado de Baja</option>
+        </select>
+        <button onclick="exportarCSV()">Exportar Excel / CSV</button>
+        <button class="secondary" onclick="window.print()">Imprimir / Guardar PDF</button>
+      </div>
+      <div style="overflow-x:auto; margin-top:14px;">
+        <table id="reportTable">
+          <thead>
+            <tr>
+              <th>Código</th><th>Serie</th><th>Categoría</th><th>Equipo</th><th>Modalidad / Ubicación</th><th>Estado</th><th>Venc. Garantía</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVENTARIO -->
+  <section id="tab-inventario" class="tab-section">
+    <div class="card" id="cardNuevoActivo">
+      <h2>Registrar Nuevo Activo Tecnológico (CU-01 / RF-02)</h2>
+      <form onsubmit="registrarActivo(event)">
+        <div class="form-grid">
+          <div class="form-group"><label>Código Patrimonial *</label><input id="actCodigo" placeholder="Ej. ACT-006" required /></div>
+          <div class="form-group"><label>Número de Serie *</label><input id="actSerie" placeholder="Ej. SN-2026-991" required /></div>
+          <div class="form-group">
+            <label>Categoría *</label>
+            <select id="actCategoria">
+              <option>Laptop</option><option>Servidor de Pruebas</option><option>Dispositivo de Red</option><option>Periférico</option><option>Licencia Software</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Marca *</label><input id="actMarca" placeholder="Ej. Dell / Lenovo / Cisco" required /></div>
+          <div class="form-group"><label>Modelo *</label><input id="actModelo" placeholder="Ej. Latitude 5440" required /></div>
+          <div class="form-group"><label>Proveedor *</label><input id="actProveedor" placeholder="Ej. GBM / Ricoh" required /></div>
+          <div class="form-group"><label>Fecha Compra *</label><input type="date" id="actCompra" required /></div>
+          <div class="form-group"><label>Vencimiento Garantía *</label><input type="date" id="actGarantia" required /></div>
+          <div class="form-group"><label>Ubicación Inicial *</label><input id="actUbicacion" placeholder="Ej. Sede Central - Bodega TI" required /></div>
+        </div>
+        <button type="submit">Guardar Activo en Inventario</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Inventario General (RF-03)</h2>
+      <div class="actions-row" style="margin-bottom:12px;">
+        <input id="searchInv" placeholder="Buscar por código, serie, marca o responsable..." oninput="renderAll()" style="min-width:280px;" />
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th><th>Serie</th><th>Categoría</th><th>Marca / Modelo</th><th>Custodio / Ubicación</th><th>Garantía</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="invTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASIGNACIONES -->
+  <section id="tab-asignaciones" class="tab-section">
+    <div class="card">
+      <h2>Asignar o Prestar Activo a Colaborador (CU-02 / RF-04 / RF-05)</h2>
+      <form onsubmit="asignarActivo(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Activo Disponible *</label>
+            <select id="asigActivo" required></select>
+          </div>
+          <div class="form-group">
+            <label>Colaborador Receptor *</label>
+            <select id="asigColaborador" required>
+              <option value="Carlos Méndez (Remoto)">Carlos Méndez — Modalidad Remoto</option>
+              <option value="Laura Solano (Híbrido)">Laura Solano — Modalidad Híbrido</option>
+              <option value="Andrés Rojas (Presencial)">Andrés Rojas — Modalidad Presencial</option>
+              <option value="Sofía Vargas (Remoto)">Sofía Vargas — Modalidad Remoto</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Movimiento *</label>
+            <select id="asigTipo" onchange="toggleFechaRetorno()">
+              <option value="Asignación">Asignación Permanente</option>
+              <option value="Préstamo">Préstamo Temporal</option>
+            </select>
+          </div>
+          <div class="form-group" id="grupoFechaRetorno" style="display:none;">
+            <label>Fecha Estimada de Retorno *</label>
+            <input type="date" id="asigRetorno" />
+          </div>
+          <div class="form-group">
+            <label>Observaciones de Entrega</label>
+            <input id="asigObs" placeholder="Ej. Incluye cargador original y maletín" />
+          </div>
+        </div>
+        <button type="submit">Formalizar Entrega y Generar Acta</button>
+      </form>
+      <div id="actaPreview"></div>
+    </div>
+
+    <div class="card">
+      <h2>Historial de Asignaciones y Devoluciones</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Activo</th><th>Colaborador</th><th>Tipo</th><th>Fecha Entrega</th><th>Retorno Est.</th><th>Confirmado</th><th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="asigTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANTENIMIENTO -->
+  <section id="tab-mantenimiento" class="tab-section">
+    <div class="card">
+      <h2>Registrar Bitácora de Mantenimiento y Validar Garantía (CU-03 / RF-07 / RF-08)</h2>
+      <form onsubmit="registrarMantenimiento(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Seleccionar Activo *</label>
+            <select id="mantActivo" onchange="verificarGarantiaSeleccionada()" required></select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Mantenimiento *</label>
+            <select id="mantTipo">
+              <option value="Preventivo">Preventivo</option>
+              <option value="Correctivo">Correctivo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Diagnóstico Técnico *</label>
+            <input id="mantDiag" placeholder="Ej. Limpieza interna / Falla en batería" required />
+          </div>
+          <div class="form-group">
+            <label>Acciones / Repuestos</label>
+            <input id="mantRepuestos" placeholder="Ej. Reemplazo pasta térmica / Reclamo garantía" />
+          </div>
+          <div class="form-group">
+            <label>Costo (USD)</label>
+            <input type="number" step="0.01" id="mantCosto" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Estado Resultante *</label>
+            <select id="mantEstadoFinal">
+              <option value="Disponible">Disponible</option>
+              <option value="En Mantenimiento">En Mantenimiento</option>
+            </select>
+          </div>
+        </div>
+        <div id="mantGarantiaBanner"></div>
+        <button type="submit">Guardar Registro Técnico</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Historial Técnico de Mantenimientos</h2>
+      <table>
+        <thead>
+          <tr><th>Fecha</th><th>Activo</th><th>Tipo</th><th>Diagnóstico</th><th>Repuestos</th><th>Garantía al momento</th><th>Costo</th></tr>
+        </thead>
+        <tbody id="mantTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BAJAS -->
+  <section id="tab-bajas" class="tab-section">
+    <div class="card">
+      <h2>Gestión de Bajas y Borrado Seguro (CU-04 / RF-09)</h2>
+      <div class="alert alert-info">
+        <strong>Control de Ciberseguridad:</strong> No se permite dar de baja activos con asignación vigente ni sin adjuntar evidencia del protocolo de borrado seguro de datos.
+      </div>
+      <form onsubmit="procesarBaja(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Activo a Desincorporar *</label>
+            <select id="bajaActivo" required></select>
+          </div>
+          <div class="form-group">
+            <label>Motivo de Baja *</label>
+            <select id="bajaMotivo">
+              <option value="Obsolescencia">Obsolescencia tecnológica</option>
+              <option value="Daño Irreparable">Daño irreparable de hardware</option>
+              <option value="Robo o Extravío">Robo o extravío reportado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Constancia / Certificado de Borrado Seguro *</label>
+            <input type="file" id="bajaEvidencia" />
+          </div>
+        </div>
+        <button type="submit" class="danger">Ejecutar Baja Definitiva (Borrado Lógico)</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Activos Dados de Baja (Trazabilidad Histórica)</h2>
+      <table>
+        <thead>
+          <tr><th>Fecha Baja</th><th>Activo</th><th>Motivo</th><th>Evidencia Borrado Seguro</th><th>Autorizado Por</th></tr>
+        </thead>
+        <tbody id="bajasTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- COLABORADOR -->
+  <section id="tab-colaborador" class="tab-section">
+    <div class="card">
+      <h2>Mis Activos Asignados — Carlos Méndez (HU-03 / RF-06)</h2>
+      <p style="color:var(--muted); font-size:0.88rem;">Confirme la recepción digital de los equipos asignados o reporte una solicitud de revisión técnica.</p>
+      <table>
+        <thead>
+          <tr><th>Código</th><th>Equipo</th><th>Serie</th><th>Tipo</th><th>Estado Confirmación</th><th>Acciones</th></tr>
+        </thead>
+        <tbody id="colabTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- AUDITORIA -->
+  <section id="tab-auditoria" class="tab-section">
+    <div class="card">
+      <h2>Bitácora Inalterable de Auditoría (RNF-01)</h2>
+      <table>
+        <thead>
+          <tr><th>Fecha / Hora</th><th>Usuario / Rol</th><th>Acción</th><th>Entidad</th><th>Detalle</th><th>IP Origen</th></tr>
+        </thead>
+        <tbody id="auditTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  const INITIAL_DATA = {
+    activos: [
+      { id: 1, codigo: 'ACT-001', serie: 'SN-DL-8841', categoria: 'Laptop', marca: 'Dell', modelo: 'Latitude 5440', proveedor: 'GBM Costa Rica', compra: '2025-02-10', garantia: '2027-02-10', ubicacion: 'Carlos Méndez (Remoto)', estado: 'Asignado' },
+      { id: 2, codigo: 'ACT-002', serie: 'SN-LN-3320', categoria: 'Laptop', marca: 'Lenovo', modelo: 'ThinkPad T14', proveedor: 'Ricoh CR', compra: '2024-01-15', garantia: '2026-12-25', ubicacion: 'Bodega TI - Piso 2', estado: 'Disponible' },
+      { id: 3, codigo: 'ACT-003', serie: 'SN-CS-9910', categoria: 'Dispositivo de Red', marca: 'Cisco', modelo: 'Meraki MX68', proveedor: 'Sonda S.A.', compra: '2023-06-01', garantia: '2026-06-01', ubicacion: 'Rack Principal', estado: 'En Mantenimiento' },
+      { id: 4, codigo: 'ACT-004', serie: 'SN-HP-7742', categoria: 'Servidor de Pruebas', marca: 'HP', modelo: 'ProLiant DL380', proveedor: 'HP Enterprise', compra: '2025-08-20', garantia: '2028-08-20', ubicacion: 'Lab Ciberseguridad', estado: 'Disponible' },
+      { id: 5, codigo: 'ACT-005', serie: 'SN-AP-1129', categoria: 'Laptop', marca: 'Apple', modelo: 'MacBook Pro 14', proveedor: 'iCon', compra: '2024-11-05', garantia: '2026-12-20', ubicacion: 'Laura Solano (Híbrido)', estado: 'En Préstamo' }
+    ],
+    asignaciones: [
+      { id: 101, activoId: 1, codigo: 'ACT-001', equipo: 'Dell Latitude 5440', colaborador: 'Carlos Méndez (Remoto)', tipo: 'Asignación', fecha: '2026-11-15', retorno: '-', confirmado: false, activa: true, obs: 'Equipo principal teletrabajo' },
+      { id: 102, activoId: 5, codigo: 'ACT-005', equipo: 'Apple MacBook Pro 14', colaborador: 'Laura Solano (Híbrido)', tipo: 'Préstamo', fecha: '2026-12-01', retorno: '2026-12-22', confirmado: true, activa: true, obs: 'Préstamo auditoría móvil' }
+    ],
+    mantenimientos: [
+      { fecha: '2026-12-05', codigo: 'ACT-003', tipo: 'Correctivo', diag: 'Falla en fuente redundante', repuestos: 'Diagnóstico inicial', garantia: 'Vencida', costo: 120 }
+    ],
+    bajas: [],
+    auditoria: [
+      { fecha: '2026-12-09 18:30:00', rol: 'Administrador de TI', accion: 'INICIO_SESION', entidad: 'SISTEMA', detalle: 'Autenticación exitosa RBAC', ip: '192.168.10.24' }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem('sgat_state_v1')) || structuredClone(INITIAL_DATA);
+
+  function saveState() {
+    localStorage.setItem('sgat_state_v1', JSON.stringify(state));
+  }
+
+  function resetDemo() {
+    state = structuredClone(INITIAL_DATA);
+    saveState();
+    showAlert('Datos de demostración restaurados correctamente.', 'info');
+    renderAll();
+  }
+
+  function logAudit(accion, entidad, detalle) {
+    const rolText = document.getElementById('roleSelect').selectedOptions[0].text;
+    state.auditoria.unshift({
+      fecha: new Date().toLocaleString('es-CR'),
+      rol: rolText,
+      accion,
+      entidad,
+      detalle,
+      ip: '192.168.10.' + Math.floor(15 + Math.random() * 80)
+    });
+  }
+
+  function showAlert(msg, type = 'success') {
+    const el = document.getElementById('globalMsg');
+    el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+    setTimeout(() => { el.innerHTML = ''; }, 5000);
+  }
+
+  function showTab(tabId) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    const btn = document.querySelector(`nav button[data-tab="${tabId}"]`);
+    if (btn) btn.classList.add('active');
+  }
+
+  function cambiarRol() {
+    const role = document.getElementById('roleSelect').value;
+    const perms = {
+      ADMIN: ['dashboard', 'inventario', 'asignaciones', 'mantenimiento', 'bajas', 'auditoria'],
+      TECNICO: ['dashboard', 'inventario', 'mantenimiento'],
+      COLABORADOR: ['colaborador'],
+      AUDITOR: ['dashboard', 'inventario', 'auditoria']
+    };
+    const allowed = perms[role];
+    document.querySelectorAll('nav button').forEach(btn => {
+      const t = btn.getAttribute('data-tab');
+      btn.classList.toggle('hidden', !allowed.includes(t));
+    });
+    document.getElementById('cardNuevoActivo').style.display = (role === 'ADMIN') ? 'block' : 'none';
+    showTab(allowed[0]);
+    logAudit('CAMBIO_PERFIL', 'RBAC', `Cambio de vista a rol ${role}`);
+    saveState();
+    renderAll();
+  }
+
+  function daysUntil(dateStr) {
+    const today = new Date('2026-12-09');
+    const target = new Date(dateStr);
+    return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function badgeEstado(est) {
+    const map = {
+      'Disponible': 'b-disp',
+      'Asignado': 'b-asig',
+      'En Préstamo': 'b-pres',
+      'En Mantenimiento': 'b-mant',
+      'Dado de Baja': 'b-baja'
+    };
+    return `<span class="badge ${map[est] || 'b-disp'}">${est}</span>`;
+  }
+
+  function registrarActivo(e) {
+    e.preventDefault();
+    const codigo = document.getElementById('actCodigo').value.trim().toUpperCase();
+    const serie = document.getElementById('actSerie').value.trim().toUpperCase();
+    if (state.activos.some(a => a.codigo === codigo || a.serie === serie)) {
+      showAlert(`Error (CU-01): El código patrimonial "${codigo}" o número de serie "${serie}" ya existe en el inventario.`, 'danger');
+      return;
+    }
+    const nuevo = {
+      id: Date.now(),
+      codigo,
+      serie,
+      categoria: document.getElementById('actCategoria').value,
+      marca: document.getElementById('actMarca').value.trim(),
+      modelo: document.getElementById('actModelo').value.trim(),
+      proveedor: document.getElementById('actProveedor').value.trim(),
+      compra: document.getElementById('actCompra').value,
+      garantia: document.getElementById('actGarantia').value,
+      ubicacion: document.getElementById('actUbicacion').value.trim(),
+      estado: 'Disponible'
+    };
+    state.activos.push(nuevo);
+    logAudit('CREAR_ACTIVO', 'ACTIVO', `Registrado ${codigo} (${serie}) en estado Disponible`);
+    saveState();
+    e.target.reset();
+    showAlert(`Activo ${codigo} registrado exitosamente en estado Disponible.`);
+    renderAll();
+  }
+
+  function toggleFechaRetorno() {
+    const tipo = document.getElementById('asigTipo').value;
+    document.getElementById('grupoFechaRetorno').style.display = (tipo === 'Préstamo') ? 'flex' : 'none';
+  }
+
+  function asignarActivo(e) {
+    e.preventDefault();
+    const actId = Number(document.getElementById('asigActivo').value);
+    const activo = state.activos.find(a => a.id === actId);
+    if (!activo || activo.estado !== 'Disponible') {
+      showAlert('El activo seleccionado no está disponible para asignación.', 'danger');
+      return;
+    }
+    const colaborador = document.getElementById('asigColaborador').value;
+    const tipo = document.getElementById('asigTipo').value;
+    const retorno = document.getElementById('asigRetorno').value;
+    if (tipo === 'Préstamo' && !retorno) {
+      showAlert('Para préstamos temporales es obligatorio indicar la fecha estimada de retorno.', 'warn');
+      return;
+    }
+    const obs = document.getElementById('asigObs').value.trim() || 'Sin observaciones';
+    activo.estado = (tipo === 'Préstamo') ? 'En Préstamo' : 'Asignado';
+    activo.ubicacion = colaborador;
+    const reg = {
+      id: Math.floor(200 + Math.random() * 800),
+      activoId: activo.id,
+      codigo: activo.codigo,
+      equipo: `${activo.marca} ${activo.modelo}`,
+      colaborador,
+      tipo,
+      fecha: '2026-12-09',
+      retorno: tipo === 'Préstamo' ? retorno : '-',
+      confirmado: false,
+      activa: true,
+      obs
+    };
+    state.asignaciones.unshift(reg);
+    logAudit('ASIGNAR_ACTIVO', 'ASIGNACION', `${tipo} de ${activo.codigo} a ${colaborador}`);
+    saveState();
+    document.getElementById('actaPreview').innerHTML = `<div class="acta-box"><strong>ACTA DIGITAL DE CUSTODIA #${reg.id} — TECHSOLUTIONS CYBERSEC S.A.</strong>
+Activo: ${activo.codigo} | Serie: ${activo.serie} | Equipo: ${reg.equipo}
+Receptor: ${colaborador} | Modalidad: ${tipo} | Fecha: ${reg.fecha} | Retorno: ${reg.retorno}
+Observaciones: ${obs}
+Estado de firma colaborador: Pendiente de confirmación digital.</div>`;
+    showAlert(`${tipo} registrada y acta digital generada para ${activo.codigo}.`);
+    renderAll();
+  }
+
+  function devolverActivo(asigId) {
+    const asig = state.asignaciones.find(x => x.id === asigId);
+    if (!asig) return;
+    asig.activa = false;
+    const act = state.activos.find(a => a.id === asig.activoId);
+    if (act) {
+      act.estado = 'Disponible';
+      act.ubicacion = 'Bodega TI - Devuelto';
+    }
+    logAudit('DEVOLUCION_ACTIVO', 'ASIGNACION', `Devolución registrada para ${asig.codigo}`);
+    saveState();
+    showAlert(`Devolución de ${asig.codigo} procesada. El equipo vuelve a estado Disponible.`);
+    renderAll();
+  }
+
+  function verificarGarantiaSeleccionada() {
+    const actId = Number(document.getElementById('mantActivo').value);
+    const act = state.activos.find(a => a.id === actId);
+    const banner = document.getElementById('mantGarantiaBanner');
+    if (!act) { banner.innerHTML = ''; return; }
+    const d = daysUntil(act.garantia);
+    if (d >= 0) {
+      banner.innerHTML = `<div class="alert alert-success"><strong>GARANTÍA VIGENTE (vence ${act.garantia} - en ${d} días):</strong> Se recomienda gestionar reclamo con el proveedor (${act.proveedor}) antes de asumir costos internos (CU-03).</div>`;
+    } else {
+      banner.innerHTML = `<div class="alert alert-warn"><strong>GARANTÍA VENCIDA (${act.garantia}):</strong> El equipo no cuenta con cobertura del fabricante. Proceder con soporte interno/externo.</div>`;
+    }
+  }
+
+  function registrarMantenimiento(e) {
+    e.preventDefault();
+    const actId = Number(document.getElementById('mantActivo').value);
+    const act = state.activos.find(a => a.id === actId);
+    if (!act) return;
+    const vigente = daysUntil(act.garantia) >= 0 ? 'Vigente' : 'Vencida';
+    state.mantenimientos.unshift({
+      fecha: '2026-12-09',
+      codigo: act.codigo,
+      tipo: document.getElementById('mantTipo').value,
+      diag: document.getElementById('mantDiag').value.trim(),
+      repuestos: document.getElementById('mantRepuestos').value.trim() || 'N/A',
+      garantia: vigente,
+      costo: Number(document.getElementById('mantCosto').value || 0)
+    });
+    act.estado = document.getElementById('mantEstadoFinal').value;
+    logAudit('REGISTRAR_MANTENIMIENTO', 'MANTENIMIENTO', `Mantenimiento en ${act.codigo} (Garantía: ${vigente})`);
+    saveState();
+    e.target.reset();
+    showAlert(`Bitácora técnica actualizada para ${act.codigo}.`);
+    renderAll();
+  }
+
+  function procesarBaja(e) {
+    e.preventDefault();
+    const actId = Number(document.getElementById('bajaActivo').value);
+    const act = state.activos.find(a => a.id === actId);
+    const fileInput = document.getElementById('bajaEvidencia');
+    if (!act) return;
+    if (act.estado === 'Asignado' || act.estado === 'En Préstamo') {
+      showAlert('Bloqueo de seguridad (HU-05): No se puede dar de baja un activo que aún figura asignado o en préstamo.', 'danger');
+      return;
+    }
+    if (!fileInput.files || fileInput.files.length === 0) {
+      showAlert('Bloqueo de seguridad (CU-04): Debe adjuntar obligatoriamente la constancia de borrado seguro de datos.', 'danger');
+      return;
+    }
+    const fileName = fileInput.files[0].name;
+    const motivo = document.getElementById('bajaMotivo').value;
+    act.estado = 'Dado de Baja';
+    act.ubicacion = 'Retirado / Archivo Histórico';
+    state.bajas.unshift({
+      fecha: '2026-12-09',
+      codigo: `${act.codigo} (${act.marca} ${act.modelo})`,
+      motivo,
+      evidencia: fileName,
+      admin: 'Administrador de TI'
+    });
+    logAudit('BAJA_ACTIVO', 'BAJA_ACTIVO', `Baja de ${act.codigo} por ${motivo}. Evidencia: ${fileName}`);
+    saveState();
+    e.target.reset();
+    showAlert(`Activo ${act.codigo} dado de baja con borrado seguro verificado (${fileName}).`);
+    renderAll();
+  }
+
+  function confirmarRecepcion(asigId) {
+    const asig = state.asignaciones.find(x => x.id === asigId);
+    if (!asig) return;
+    asig.confirmado = true;
+    logAudit('CONFIRMAR_CUSTODIA', 'ASIGNACION', `Colaborador confirmó recepción de ${asig.codigo}`);
+    saveState();
+    showAlert(`Recepción conforme registrada para el activo ${asig.codigo}.`);
+    renderAll();
+  }
+
+  function solicitarRevision(codigo) {
+    logAudit('SOLICITUD_REVISION', 'MANTENIMIENTO', `Colaborador reportó revisión técnica para ${codigo}`);
+    saveState();
+    showAlert(`Solicitud de revisión técnica enviada al área de soporte para ${codigo}.`, 'info');
+    renderAll();
+  }
+
+  function exportarCSV() {
+    const filtro = document.getElementById('filterReportEstado').value;
+    const rows = state.activos.filter(a => filtro === 'TODOS' || a.estado === filtro);
+    let csv = 'Codigo,Serie,Categoria,Marca,Modelo,Ubicacion,Estado,Vencimiento_Garantia\n';
+    rows.forEach(a => {
+      csv += `${a.codigo},${a.serie},${a.categoria},${a.marca},${a.modelo},"${a.ubicacion}",${a.estado},${a.garantia}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Reporte_Inventario_SGAT.csv';
+    link.click();
+    logAudit('EXPORTAR_REPORTE', 'REPORTES', `Exportación CSV (filtro: ${filtro})`);
+    saveState();
+    renderAll();
+  }
+
+  function renderAll() {
+    // KPIs
+    const total = state.activos.length;
+    const disp = state.activos.filter(a => a.estado === 'Disponible').length;
+    const asig = state.activos.filter(a => a.estado === 'Asignado' || a.estado === 'En Préstamo').length;
+    const mant = state.activos.filter(a => a.estado === 'En Mantenimiento').length;
+    const baja = state.activos.filter(a => a.estado === 'Dado de Baja').length;
+    document.getElementById('kpiContainer').innerHTML = `
+      <div class="kpi"><div class="num">${total}</div><div class="lbl">Total Activos Registrados</div></div>
+      <div class="kpi" style="border-left-color:var(--success)"><div class="num">${disp}</div><div class="lbl">Disponibles</div></div>
+      <div class="kpi" style="border-left-color:var(--info)"><div class="num">${asig}</div><div class="lbl">Asignados / Préstamo</div></div>
+      <div class="kpi" style="border-left-color:var(--warning)"><div class="num">${mant}</div><div class="lbl">En Mantenimiento</div></div>
+      <div class="kpi" style="border-left-color:var(--danger)"><div class="num">${baja}</div><div class="lbl">Dados de Baja</div></div>
+    `;
+
+    // Alertas de garantía
+    const porVencer = state.activos.filter(a => a.estado !== 'Dado de Baja' && daysUntil(a.garantia) <= 30 && daysUntil(a.garantia) >= 0);
+    document.getElementById('warrantyAlerts').innerHTML = porVencer.length
+      ? porVencer.map(a => `<div class="alert alert-warn"><strong>${a.codigo} (${a.marca} ${a.modelo}):</strong> Garantía vence el <strong>${a.garantia}</strong> (faltan ${daysUntil(a.garantia)} días).</div>`).join('')
+      : '<p style="color:var(--muted); margin:0;">No hay garantías próximas a vencer en los próximos 30 días.</p>';
+
+    // Tabla reporte
+    const repFiltro = document.getElementById('filterReportEstado').value;
+    document.querySelector('#reportTable tbody').innerHTML = state.activos
+      .filter(a => repFiltro === 'TODOS' || a.estado === repFiltro)
+      .map(a => `<tr><td>${a.codigo}</td><td>${a.serie}</td><td>${a.categoria}</td><td>${a.marca} ${a.modelo}</td><td>${a.ubicacion}</td><td>${badgeEstado(a.estado)}</td><td>${a.garantia}</td></tr>`).join('');
+
+    // Inventario
+    const q = (document.getElementById('searchInv')?.value || '').toLowerCase();
+    document.getElementById('invTableBody').innerHTML = state.activos
+      .filter(a => [a.codigo, a.serie, a.marca, a.modelo, a.ubicacion].some(v => v.toLowerCase().includes(q)))
+      .map(a => {
+        const d = daysUntil(a.garantia);
+        const gTxt = d >= 0 ? `<span style="color:var(--success);font-weight:600;">Vigente (${a.garantia})</span>` : `<span style="color:var(--danger);">Vencida (${a.garantia})</span>`;
+        return `<tr><td><strong>${a.codigo}</strong></td><td>${a.serie}</td><td>${a.categoria}</td><td>${a.marca} ${a.modelo}</td><td>${a.ubicacion}</td><td>${gTxt}</td><td>${badgeEstado(a.estado)}</td></tr>`;
+      }).join('');
+
+    // Selectores dinámicos
+    const dispOpts = state.activos.filter(a => a.estado === 'Disponible')
+      .map(a => `<option value="${a.id}">${a.codigo} - ${a.marca} ${a.modelo} (${a.serie})</option>`).join('');
+    document.getElementById('asigActivo').innerHTML = dispOpts || '<option value="">Sin activos disponibles</option>';
+
+    const noBajaOpts = state.activos.filter(a => a.estado !== 'Dado de Baja')
+      .map(a => `<option value="${a.id}">${a.codigo} - ${a.marca} ${a.modelo} [${a.estado}]</option>`).join('');
+    document.getElementById('mantActivo').innerHTML = noBajaOpts;
+    document.getElementById('bajaActivo').innerHTML = noBajaOpts;
+    verificarGarantiaSeleccionada();
+
+    // Tabla asignaciones
+    document.getElementById('asigTableBody').innerHTML = state.asignaciones.map(x => `
+      <tr>
+        <td>#${x.id}</td><td>${x.codigo} - ${x.equipo}</td><td>${x.colaborador}</td><td>${x.tipo}</td>
+        <td>${x.fecha}</td><td>${x.retorno}</td><td>${x.confirmado ? 'Sí' : 'Pendiente'}</td>
+        <td>${x.activa ? `<button class="secondary" onclick="devolverActivo(${x.id})">Registrar Devolución</button>` : 'Devuelto'}</td>
+      </tr>
+    `).join('');
+
+    // Tabla mantenimientos
+    document.getElementById('mantTableBody').innerHTML = state.mantenimientos.map(m => `
+      <tr><td>${m.fecha}</td><td>${m.codigo}</td><td>${m.tipo}</td><td>${m.diag}</td><td>${m.repuestos}</td><td>${m.garantia}</td><td>$${m.costo}</td></tr>
+    `).join('');
+
+    // Tabla bajas
+    document.getElementById('bajasTableBody').innerHTML = state.bajas.length
+      ? state.bajas.map(b => `<tr><td>${b.fecha}</td><td>${b.codigo}</td><td>${b.motivo}</td><td>${b.evidencia}</td><td>${b.admin}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="color:var(--muted);">No se han registrado bajas definitivas aún.</td></tr>';
+
+    // Vista Colaborador
+    const misAsig = state.asignaciones.filter(x => x.activa && x.colaborador.includes('Carlos Méndez'));
+    document.getElementById('colabTableBody').innerHTML = misAsig.map(x => {
+      const act = state.activos.find(a => a.id === x.activoId) || {};
+      return `<tr>
+        <td>${x.codigo}</td><td>${x.equipo}</td><td>${act.serie || '-'}</td><td>${x.tipo}</td>
+        <td>${x.confirmado ? '<span class="badge b-disp">Confirmado</span>' : '<span class="badge b-pres">Pendiente</span>'}</td>
+        <td class="actions-row">
+          ${!x.confirmado ? `<button class="success" onclick="confirmarRecepcion(${x.id})">Confirmar Recepción</button>` : ''}
+          <button class="secondary" onclick="solicitarRevision('${x.codigo}')">Solicitar Revisión</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    // Auditoría
+    document.getElementById('auditTableBody').innerHTML = state.auditoria.map(a => `
+      <tr><td>${a.fecha}</td><td>${a.rol}</td><td><strong>${a.accion}</strong></td><td>${a.entidad}</td><td>${a.detalle}</td><td>${a.ip}</td></tr>
+    `).join('');
+  }
+
+  document.getElementById('filterReportEstado').addEventListener('change', renderAll);
+  cambiarRol();
+</script>
+</body>
+</html>
